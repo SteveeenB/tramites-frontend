@@ -17,6 +17,7 @@ import {
   SeccionDependencias,
   SeccionPlantillasCertificado,
   SeccionFechasGrado,
+  SeccionReportes,
 } from './posgrados';
 
 const CONTENIDO_POR_ROL = {
@@ -39,6 +40,7 @@ const POSGRADOS_SECCIONES = {
   'certificados':      BandejaCertificadosPosgrados,
   'tipos-tramite':     SeccionTiposTramite,
   'fechas-grado':      SeccionFechasGrado,
+  'reportes':          SeccionReportes,
 };
 
 const TramitesView = () => {
