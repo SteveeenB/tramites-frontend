@@ -139,7 +139,7 @@ const AppSidebar = ({
         className={`
           fixed inset-y-0 left-0 z-30 flex w-sidebar shrink-0 flex-col border-r border-gray-200 bg-white
           transition-transform duration-300
-          md:sticky md:top-0 md:z-auto md:h-screen md:translate-x-0 md:shadow
+          md:sticky md:top-0 md:z-40 md:h-screen md:translate-x-0 md:shadow
           ${sidebarOpen ? 'translate-x-0 shadow-xl' : '-translate-x-full'}
         `}
       >
