@@ -6,7 +6,13 @@ const EtapasResumen = ({ etapa1Completada, etapa2Disponible, solicitud, solicitu
   // Mostrar como completada si tiene créditos suficientes O si la solicitud ya está aprobada
   const solicitudAprobada =
     solicitud?.estado === 'APROBADA' || solicitud?.estado === 'APROBADA_DIRECTOR';
-  const mostrarComoCompletada = etapa1Completada || solicitudAprobada;
+  // Hallazgo #7: con APROBADA_DIRECTOR la Etapa 1 salía en verde pero la Etapa 2
+  // seguía bloqueada "al completar la Etapa 1". Falta que la Unidad de Posgrados
+  // genere el acta de terminación (pasa a APROBADA); mientras tanto la Etapa 1 se
+  // muestra en curso y la Etapa 2 explica qué está pendiente.
+  const esperandoPosgrados =
+    solicitud?.estado === 'APROBADA_DIRECTOR' && !etapa2Disponible && !solicitudGrado;
+  const mostrarComoCompletada = !esperandoPosgrados && (etapa1Completada || solicitudAprobada);
   // La tarjeta de grado dependía solo de etapa2Disponible: aunque el estudiante ya
   // tuviera una solicitud de grado creada o aprobada seguía diciendo "Se habilita
   // al completar la Etapa 1" con candado. Ahora refleja el estado real.
@@ -15,6 +21,8 @@ const EtapasResumen = ({ etapa1Completada, etapa2Disponible, solicitud, solicitu
     ? (ESTADO_CONFIG[solicitudGrado.estado]?.label ?? solicitudGrado.estado)
     : etapa2Disponible
     ? 'Ya puedes solicitar tu grado'
+    : esperandoPosgrados
+    ? 'Se habilita cuando la Unidad de Posgrados genere el acta de terminación'
     : 'Se habilita al completar la Etapa 1';
 
   return (
