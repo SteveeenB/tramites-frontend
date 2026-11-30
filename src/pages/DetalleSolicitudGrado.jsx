@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useBandejaGrado } from '../hooks/useBandejaGrado';
 import EstadoBadge from '../components/bandeja-director/EstadoBadge';
 import ModalRechazo from '../components/bandeja-director/ModalRechazo';
+import { ModalConfirmacion } from '../components/ui';
 import { solicitudesApi } from '../api/solicitudesApi';
 
 const TIPO_PROYECTO = {
@@ -83,6 +84,8 @@ const DetalleSolicitudGrado = () => {
   const [documentos, setDocumentos]       = useState([]);
   const [cargandoDocs, setCargandoDocs]   = useState(true);
   const [modalRechazo, setModalRechazo]   = useState(false);
+  // Hallazgo #4: aprobar no se puede deshacer, así que se confirma primero.
+  const [modalAprobar, setModalAprobar]   = useState(false);
 
   const solicitud = Object.values(bandeja).flat().find(s => String(s.id) === String(id));
   const esPendiente = solicitud?.estado === 'EN_REVISION' || solicitud?.estado === 'PENDIENTE_PAGO';
@@ -98,6 +101,7 @@ const DetalleSolicitudGrado = () => {
 
   const handleAprobar = async () => {
     await aprobar(solicitud.id);
+    setModalAprobar(false);
     navigate(`/tramites/bandeja-director/grado/${estado}`);
   };
 
@@ -215,7 +219,7 @@ const DetalleSolicitudGrado = () => {
                     <button
                       type="button"
                       disabled={!!accionEnCurso}
-                      onClick={handleAprobar}
+                      onClick={() => setModalAprobar(true)}
                       className="rounded-lg bg-green-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800 disabled:opacity-50"
                     >
                       {accionEnCurso ? 'Procesando…' : 'Aprobar Solicitud'}
@@ -232,6 +236,23 @@ const DetalleSolicitudGrado = () => {
           procesando={!!accionEnCurso}
           onConfirmar={handleRechazar}
           onCancelar={() => setModalRechazo(false)}
+        />
+      )}
+
+      {modalAprobar && solicitud && (
+        <ModalConfirmacion
+          titulo="Aprobar solicitud de grado"
+          mensaje={(
+            <p>
+              ¿Aprobar la solicitud de grado de{' '}
+              <strong className="text-gray-900">{solicitud.estudiante?.nombre}</strong>?
+              {' '}Se habilitará el pago de derechos de grado y se enviarán las solicitudes de paz y salvo.
+            </p>
+          )}
+          textoConfirmar="Sí, aprobar"
+          procesando={!!accionEnCurso}
+          onConfirmar={handleAprobar}
+          onCancelar={() => setModalAprobar(false)}
         />
       )}
     </>

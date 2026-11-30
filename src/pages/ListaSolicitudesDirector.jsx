@@ -4,6 +4,7 @@ import { useBandejaDirector } from '../hooks/useBandejaDirector';
 import BandejaListadoLayout from '../components/bandeja-director/BandejaListadoLayout';
 import EstadoBadge from '../components/bandeja-director/EstadoBadge';
 import ModalRechazo from '../components/bandeja-director/ModalRechazo';
+import { ModalConfirmacion } from '../components/ui';
 import { ClockIcon, XCircleIcon, CheckCircleIcon, EyeIcon } from '../components/bandeja-director/icons';
 import { formatFecha, formatCOP } from '../constants/procesodeGrado';
 
@@ -51,6 +52,14 @@ const ListaSolicitudesDirector = () => {
   const navigate = useNavigate();
   const { bandeja, cargando, error, aprobar, rechazar, accionEnCurso, errorAccion } = useBandejaDirector();
   const [solicitudARechazar, setSolicitudARechazar] = useState(null);
+  // Hallazgo #4: aprobar no se puede deshacer, así que se confirma primero.
+  const [solicitudAAprobar, setSolicitudAAprobar] = useState(null);
+
+  // `aprobar` ya captura el error en `errorAccion`; el modal se cierra al terminar.
+  const confirmarAprobacion = async () => {
+    await aprobar(solicitudAAprobar.id);
+    setSolicitudAAprobar(null);
+  };
 
   const cfg = CONFIG[estado];
   const solicitudes = bandeja[estado] ?? [];
@@ -103,7 +112,7 @@ const ListaSolicitudesDirector = () => {
           <button
             type="button"
             disabled={accionEnCurso === s.id}
-            onClick={() => aprobar(s.id)}
+            onClick={() => setSolicitudAAprobar(s)}
             className="rounded-lg bg-green-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {accionEnCurso === s.id ? 'Procesando…' : 'Aprobar'}
@@ -154,7 +163,7 @@ const ListaSolicitudesDirector = () => {
             <button
               type="button"
               disabled={accionEnCurso === s.id}
-              onClick={() => aprobar(s.id)}
+              onClick={() => setSolicitudAAprobar(s)}
               className="flex-1 rounded-lg bg-green-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {accionEnCurso === s.id ? 'Proc…' : 'Aprobar'}
@@ -203,6 +212,23 @@ const ListaSolicitudesDirector = () => {
           procesando={accionEnCurso === solicitudARechazar.id}
           onConfirmar={(id, motivo) => { rechazar(id, motivo); setSolicitudARechazar(null); }}
           onCancelar={() => setSolicitudARechazar(null)}
+        />
+      )}
+
+      {solicitudAAprobar && (
+        <ModalConfirmacion
+          titulo="Aprobar solicitud"
+          mensaje={(
+            <p>
+              ¿Aprobar la solicitud de terminación de materias de{' '}
+              <strong className="text-gray-900">{solicitudAAprobar.estudiante?.nombre}</strong>?
+              {' '}El estudiante será notificado.
+            </p>
+          )}
+          textoConfirmar="Sí, aprobar"
+          procesando={accionEnCurso === solicitudAAprobar.id}
+          onConfirmar={confirmarAprobacion}
+          onCancelar={() => setSolicitudAAprobar(null)}
         />
       )}
     </>

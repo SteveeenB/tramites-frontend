@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useBandejaDirector } from '../hooks/useBandejaDirector';
 import EstadoBadge from '../components/bandeja-director/EstadoBadge';
 import ModalRechazo from '../components/bandeja-director/ModalRechazo';
+import { ModalConfirmacion } from '../components/ui';
 import { formatFecha, formatCOP } from '../constants/procesodeGrado';
 
 const DetalleSolicitudDirector = () => {
@@ -10,12 +11,15 @@ const DetalleSolicitudDirector = () => {
   const navigate = useNavigate();
   const { bandeja, cargando, aprobar, rechazar, accionEnCurso, errorAccion } = useBandejaDirector();
   const [modalRechazo, setModalRechazo] = useState(false);
+  // Hallazgo #4: aprobar no se puede deshacer, así que se confirma primero.
+  const [modalAprobar, setModalAprobar] = useState(false);
 
   const solicitud = Object.values(bandeja).flat().find(s => String(s.id) === String(id));
   const esPendiente = solicitud?.estado === 'EN_REVISION';
 
   const handleAprobar = async () => {
     await aprobar(solicitud.id);
+    setModalAprobar(false);
     navigate(`/tramites/bandeja-director/${estado}`);
   };
 
@@ -104,7 +108,7 @@ const DetalleSolicitudDirector = () => {
               <button
                 type="button"
                 disabled={!!accionEnCurso}
-                onClick={handleAprobar}
+                onClick={() => setModalAprobar(true)}
                 className="rounded-lg bg-green-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800 disabled:opacity-50"
               >
                 {accionEnCurso ? 'Procesando…' : 'Aprobar Solicitud'}
@@ -120,6 +124,23 @@ const DetalleSolicitudDirector = () => {
           procesando={!!accionEnCurso}
           onConfirmar={handleRechazar}
           onCancelar={() => setModalRechazo(false)}
+        />
+      )}
+
+      {modalAprobar && solicitud && (
+        <ModalConfirmacion
+          titulo="Aprobar solicitud"
+          mensaje={(
+            <p>
+              ¿Aprobar la solicitud de terminación de materias de{' '}
+              <strong className="text-gray-900">{solicitud.estudiante?.nombre}</strong>?
+              {' '}El estudiante será notificado.
+            </p>
+          )}
+          textoConfirmar="Sí, aprobar"
+          procesando={!!accionEnCurso}
+          onConfirmar={handleAprobar}
+          onCancelar={() => setModalAprobar(false)}
         />
       )}
     </>
