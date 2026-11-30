@@ -16,6 +16,17 @@ const TarjetaLiquidacion = ({ solicitud, tipoPago = 'TERMINACION' }) => {
       ? 'Pendiente de pago de derechos de grado'
       : cfg.label;
 
+  // Hallazgo #8: la solicitud solo sale de PENDIENTE_PAGO cuando Wompi confirma el
+  // pago, así que cualquier otro estado implica que ya está pagada. Las RECHAZADA
+  // no llegan aquí (DetalleEtapa1 las filtra antes).
+  const pagada = solicitud.estado !== 'PENDIENTE_PAGO';
+  const avisoPago =
+    solicitud.estado === 'EN_REVISION'
+      ? 'Pago confirmado. Tu solicitud está en revisión por el Director de programa.'
+      : solicitud.estado === 'APROBADA_DIRECTOR'
+      ? 'Pago confirmado. El Director aprobó tu solicitud; falta que la Unidad de Posgrados genere el acta de terminación.'
+      : 'Pago confirmado.';
+
   const esRechazada = solicitud.estado === 'RECHAZADA';
   const esPendiente = solicitud.estado === 'PENDIENTE_PAGO' || solicitud.estado === 'EN_REVISION';
   const containerCls = esRechazada
@@ -50,22 +61,30 @@ const TarjetaLiquidacion = ({ solicitud, tipoPago = 'TERMINACION' }) => {
             <p className="text-sm font-medium text-gray-800">{solicitud.liquidacion?.concepto}</p>
           </div>
           <div className="rounded-lg bg-white p-4">
-            <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">Valor a pagar</p>
+            <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">
+              {pagada ? 'Valor pagado' : 'Valor a pagar'}
+            </p>
             <p className="text-lg font-bold text-green-700">{formatCOP(solicitud.liquidacion?.valor)}</p>
           </div>
           <div className="rounded-lg bg-white p-4">
             <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">Fecha de solicitud</p>
             <p className="text-sm font-medium text-gray-800">{formatFecha(solicitud.fechaSolicitud)}</p>
           </div>
-          <div className="rounded-lg bg-white p-4">
-            <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">Fecha límite de pago</p>
-            <p className="text-sm font-medium text-gray-800">{formatFecha(solicitud.liquidacion?.fechaLimite)}</p>
-          </div>
+          {!pagada && (
+            <div className="rounded-lg bg-white p-4">
+              <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">Fecha límite de pago</p>
+              <p className="text-sm font-medium text-gray-800">{formatFecha(solicitud.liquidacion?.fechaLimite)}</p>
+            </div>
+          )}
         </div>
 
-        <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          {solicitud.liquidacion?.instrucciones}
-        </p>
+        {pagada ? (
+          <p className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800">{avisoPago}</p>
+        ) : (
+          <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            {solicitud.liquidacion?.instrucciones}
+          </p>
+        )}
 
         {solicitud.estado === 'PENDIENTE_PAGO' && (
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
