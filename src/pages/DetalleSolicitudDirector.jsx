@@ -1,15 +1,14 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useBandejaDirector } from '../hooks/useBandejaDirector';
 import EstadoBadge from '../components/bandeja-director/EstadoBadge';
-import ModalRechazo from '../components/bandeja-director/ModalRechazo';
+import DecisionSolicitudDetalle from '../components/bandeja-director/DecisionSolicitudDetalle';
 import { formatFecha, formatCOP } from '../constants/procesodeGrado';
 
 const DetalleSolicitudDirector = () => {
   const { estado, id } = useParams();
   const navigate = useNavigate();
   const { bandeja, cargando, aprobar, rechazar, accionEnCurso, errorAccion } = useBandejaDirector();
-  const [modalRechazo, setModalRechazo] = useState(false);
 
   const solicitud = Object.values(bandeja).flat().find(s => String(s.id) === String(id));
   const esPendiente = solicitud?.estado === 'EN_REVISION';
@@ -21,7 +20,6 @@ const DetalleSolicitudDirector = () => {
 
   const handleRechazar = async (sid, motivo) => {
     await rechazar(sid, motivo);
-    setModalRechazo(false);
     navigate(`/tramites/bandeja-director/${estado}`);
   };
 
@@ -92,35 +90,15 @@ const DetalleSolicitudDirector = () => {
           )}
 
           {esPendiente && (
-            <div className="flex justify-end gap-3">
-              <button
-                type="button"
-                disabled={!!accionEnCurso}
-                onClick={() => setModalRechazo(true)}
-                className="rounded-lg border border-red-200 bg-red-50 px-5 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-100 disabled:opacity-50"
-              >
-                Rechazar
-              </button>
-              <button
-                type="button"
-                disabled={!!accionEnCurso}
-                onClick={handleAprobar}
-                className="rounded-lg bg-green-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800 disabled:opacity-50"
-              >
-                {accionEnCurso ? 'Procesando…' : 'Aprobar Solicitud'}
-              </button>
-            </div>
+            <DecisionSolicitudDetalle
+              tipo="terminacion"
+              solicitud={solicitud}
+              accionEnCurso={accionEnCurso}
+              onAprobar={handleAprobar}
+              onRechazar={handleRechazar}
+            />
           )}
         </div>
-      )}
-
-      {modalRechazo && solicitud && (
-        <ModalRechazo
-          solicitud={solicitud}
-          procesando={!!accionEnCurso}
-          onConfirmar={handleRechazar}
-          onCancelar={() => setModalRechazo(false)}
-        />
       )}
     </>
   );

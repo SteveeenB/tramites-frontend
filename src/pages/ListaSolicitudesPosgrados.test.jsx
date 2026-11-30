@@ -58,6 +58,8 @@ describe('ListaSolicitudesPosgrados — acta de grado', () => {
 
     const botones = await screen.findAllByRole('button', { name: 'Acta de grado' });
     fireEvent.click(botones[0]);
+    // Hallazgo #31: ahora se confirma antes de generar.
+    fireEvent.click(screen.getByRole('button', { name: 'Sí, generar' }));
 
     await waitFor(() => expect(solicitudesApi.descargarActa).toHaveBeenCalledWith(13));
     expect(URL.createObjectURL).toHaveBeenCalled();
@@ -84,7 +86,103 @@ describe('ListaSolicitudesPosgrados — acta de grado', () => {
 
     const botones = await screen.findAllByRole('button', { name: 'Acta de grado' });
     fireEvent.click(botones[0]);
+    // Hallazgo #31: ahora se confirma antes de generar.
+    fireEvent.click(screen.getByRole('button', { name: 'Sí, generar' }));
 
     expect(await screen.findByText(/No se pudo generar el acta de grado/)).toBeInTheDocument();
+    // El modal se cierra también cuando falla.
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  test('sin acta generada pide confirmación y no llama a la API hasta confirmar', async () => {
+    solicitudesApi.getBandejaPosgrados.mockResolvedValue({
+      terminacion: [],
+      grado: [grado({ actaGenerada: false })],
+    });
+    solicitudesApi.descargarActa.mockResolvedValue({ blob: new Blob(['%PDF']) });
+
+    renderEn('/tramites/bandeja-posgrados/grado/aprobadas');
+
+    const botones = await screen.findAllByRole('button', { name: 'Acta de grado' });
+    fireEvent.click(botones[0]);
+
+    const dialogo = screen.getByRole('dialog', { name: 'Generar acta de grado' });
+    expect(dialogo).toHaveTextContent(
+      '¿Generar el acta de grado de Israel Bulla Rey? El estudiante quedará registrado como GRADUADO. Esta acción no se puede deshacer.',
+    );
+    expect(solicitudesApi.descargarActa).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(solicitudesApi.descargarActa).not.toHaveBeenCalled();
+
+    fireEvent.click(botones[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Sí, generar' }));
+    await waitFor(() => expect(solicitudesApi.descargarActa).toHaveBeenCalledWith(13));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  test('con el acta ya generada descarga directo, sin confirmación', async () => {
+    solicitudesApi.getBandejaPosgrados.mockResolvedValue({
+      terminacion: [],
+      grado: [grado({ actaGenerada: true })],
+    });
+    solicitudesApi.descargarActa.mockResolvedValue({ blob: new Blob(['%PDF']) });
+
+    renderEn('/tramites/bandeja-posgrados/grado/aprobadas');
+
+    const botones = await screen.findAllByRole('button', { name: 'Descargar acta de grado' });
+    fireEvent.click(botones[0]);
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await waitFor(() => expect(solicitudesApi.descargarActa).toHaveBeenCalledWith(13));
+  });
+});
+
+describe('ListaSolicitudesPosgrados — acta de terminación', () => {
+  const terminacion = {
+    id: 21,
+    radicado: 'UFPS-2026-TM-00021',
+    tipo: 'TERMINACION_MATERIAS',
+    estado: 'APROBADA_DIRECTOR',
+    nombreEstudiante: 'Laura Gómez',
+    cedulaEstudiante: '1090000000',
+    codigoEstudiante: '22070001',
+    programa: 'Maestría en Educación',
+    fechaSolicitud: '2026-11-20',
+    actaGenerada: false,
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    global.URL.createObjectURL = jest.fn(() => 'blob:acta');
+    global.URL.revokeObjectURL = jest.fn();
+    jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  test('«Generar acta» pide confirmación antes de llamar a la API', async () => {
+    solicitudesApi.getBandejaPosgrados.mockResolvedValue({ terminacion: [terminacion], grado: [] });
+    solicitudesApi.aprobarPosgrados.mockResolvedValue({ ok: true });
+    solicitudesApi.descargarCertificadoPdf.mockResolvedValue({ blob: new Blob(['%PDF']) });
+
+    renderEn('/tramites/bandeja-posgrados/terminacion/pendientes');
+
+    const botones = await screen.findAllByRole('button', { name: 'Generar acta' });
+    fireEvent.click(botones[0]);
+
+    const dialogo = screen.getByRole('dialog', { name: 'Generar acta de terminación' });
+    expect(dialogo).toHaveTextContent(
+      '¿Generar el acta de terminación de materias de Laura Gómez? El acta se emite con código de verificación y no se puede deshacer.',
+    );
+    expect(solicitudesApi.aprobarPosgrados).not.toHaveBeenCalled();
+    expect(solicitudesApi.descargarCertificadoPdf).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sí, generar' }));
+
+    await waitFor(() => expect(solicitudesApi.aprobarPosgrados).toHaveBeenCalledWith(21));
+    await waitFor(() => expect(solicitudesApi.descargarCertificadoPdf).toHaveBeenCalledWith(21));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 });

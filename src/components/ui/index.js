@@ -5,5 +5,6 @@ export { default as Campo, CLASE_CAMPO } from './Campo';
 export { default as Cargando } from './Cargando';
 export { default as EncabezadoPagina } from './EncabezadoPagina';
 export { default as Modal } from './Modal';
+export { default as ModalConfirmacion } from './ModalConfirmacion';
 export { default as Tarjeta } from './Tarjeta';
 export { default as TarjetaEstadistica } from './TarjetaEstadistica';

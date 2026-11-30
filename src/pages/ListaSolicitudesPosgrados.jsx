@@ -5,6 +5,7 @@ import BandejaListadoLayout from '../components/bandeja-director/BandejaListadoL
 import EstadoBadge from '../components/bandeja-director/EstadoBadge';
 import { ClockIcon, XCircleIcon, CheckCircleIcon } from '../components/bandeja-director/icons';
 import { formatFecha } from '../constants/procesodeGrado';
+import { ModalConfirmacion } from '../components/ui';
 
 const ESTADOS_PENDIENTE = ['EN_REVISION', 'PENDIENTE_PAGO', 'APROBADA_DIRECTOR'];
 
@@ -104,6 +105,9 @@ const ListaSolicitudesPosgrados = () => {
     const [generandoId, setGenerandoId] = useState(null);
     const [errorAccion, setErrorAccion] = useState(null);
     const [solicitudARechazar, setSolicitudARechazar] = useState(null);
+    // Hallazgos #11 y #31: generar un acta no se puede deshacer, así que se
+    // confirma primero. { accion: 'terminacion' | 'grado', solicitud }
+    const [confirmacion, setConfirmacion] = useState(null);
 
     const cargar = useCallback(async () => {
         setCargando(true);
@@ -118,7 +122,7 @@ const ListaSolicitudesPosgrados = () => {
         }
     }, []);
 
-    useEffect(() => { cargar(); }, [cargar]);
+    useEffect(() => { void cargar(); }, [cargar]);
 
     const cfg = CONFIG[estado];
     if (!cfg) {
@@ -198,6 +202,23 @@ const ListaSolicitudesPosgrados = () => {
         }
     };
 
+    // Si el acta de grado ya existe, el botón solo vuelve a descargar la misma
+    // (no es irreversible) y no pide confirmación.
+    const clicActaGrado = async (s) => {
+        if (s.actaGenerada) await handleActaGrado(s);
+        else setConfirmacion({ accion: 'grado', solicitud: s });
+    };
+
+    const etiquetaActaGrado = (s) => (s.actaGenerada ? 'Descargar acta de grado' : 'Acta de grado');
+
+    // Los handlers ya muestran el error en `errorAccion`; el modal se cierra al terminar.
+    const confirmarAccion = async () => {
+        const { accion, solicitud } = confirmacion;
+        if (accion === 'terminacion') await handleGenerar(solicitud);
+        else await handleActaGrado(solicitud);
+        setConfirmacion(null);
+    };
+
     const puedeActaGrado = (s) =>
         tipo === 'grado' && s.estado === 'APROBADA' && Boolean(s.fechaGrado);
 
@@ -253,7 +274,7 @@ const ListaSolicitudesPosgrados = () => {
                 <button
                     type="button"
                     disabled={generandoId === s.id}
-                    onClick={() => handleGenerar(s)}
+                    onClick={() => setConfirmacion({ accion: 'terminacion', solicitud: s })}
                     className="rounded-lg bg-green-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     {generandoId === s.id ? 'Generando…' : 'Generar acta'}
@@ -263,10 +284,10 @@ const ListaSolicitudesPosgrados = () => {
                 <button
                     type="button"
                     disabled={generandoId === s.id}
-                    onClick={() => handleActaGrado(s)}
+                    onClick={() => { void clicActaGrado(s); }}
                     className="rounded-lg bg-green-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                    {generandoId === s.id ? 'Generando…' : 'Acta de grado'}
+                    {generandoId === s.id ? 'Generando…' : etiquetaActaGrado(s)}
                 </button>
             )}
             {puedeRechazar(s) && (
@@ -302,15 +323,15 @@ const ListaSolicitudesPosgrados = () => {
             </div>
             <div className="flex gap-2 flex-wrap">
                 {puedeGenerar(s) && (
-                    <button type="button" disabled={generandoId === s.id} onClick={() => handleGenerar(s)}
+                    <button type="button" disabled={generandoId === s.id} onClick={() => setConfirmacion({ accion: 'terminacion', solicitud: s })}
                         className="flex-1 rounded-lg bg-green-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-800 disabled:opacity-50">
                         {generandoId === s.id ? 'Generando…' : 'Generar acta'}
                     </button>
                 )}
                 {puedeActaGrado(s) && (
-                    <button type="button" disabled={generandoId === s.id} onClick={() => handleActaGrado(s)}
+                    <button type="button" disabled={generandoId === s.id} onClick={() => { void clicActaGrado(s); }}
                         className="flex-1 rounded-lg bg-green-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-800 disabled:opacity-50">
-                        {generandoId === s.id ? 'Generando…' : 'Acta de grado'}
+                        {generandoId === s.id ? 'Generando…' : etiquetaActaGrado(s)}
                     </button>
                 )}
                 {puedeRechazar(s) && (
@@ -343,7 +364,32 @@ const ListaSolicitudesPosgrados = () => {
                 <ModalRechazo
                     solicitud={solicitudARechazar}
                     onClose={() => setSolicitudARechazar(null)}
-                    onExito={() => { setSolicitudARechazar(null); cargar(); }}
+                    onExito={() => { setSolicitudARechazar(null); void cargar(); }}
+                />
+            )}
+
+            {confirmacion && (
+                <ModalConfirmacion
+                    titulo={confirmacion.accion === 'terminacion'
+                        ? 'Generar acta de terminación'
+                        : 'Generar acta de grado'}
+                    mensaje={confirmacion.accion === 'terminacion' ? (
+                        <p>
+                            ¿Generar el acta de terminación de materias de{' '}
+                            <strong className="text-gray-900">{confirmacion.solicitud.nombreEstudiante}</strong>?
+                            {' '}El acta se emite con código de verificación y no se puede deshacer.
+                        </p>
+                    ) : (
+                        <p>
+                            ¿Generar el acta de grado de{' '}
+                            <strong className="text-gray-900">{confirmacion.solicitud.nombreEstudiante}</strong>?
+                            {' '}El estudiante quedará registrado como GRADUADO. Esta acción no se puede deshacer.
+                        </p>
+                    )}
+                    textoConfirmar="Sí, generar"
+                    procesando={generandoId === confirmacion.solicitud.id}
+                    onConfirmar={confirmarAccion}
+                    onCancelar={() => setConfirmacion(null)}
                 />
             )}
         </>
