@@ -5,8 +5,9 @@ import BandejaListadoLayout from '../components/bandeja-director/BandejaListadoL
 import EstadoBadge from '../components/bandeja-director/EstadoBadge';
 import ModalRechazo from '../components/bandeja-director/ModalRechazo';
 import ModalAprobarSolicitud from '../components/bandeja-director/ModalAprobarSolicitud';
+import AccionesSolicitudLista from '../components/bandeja-director/AccionesSolicitudLista';
 import { useConfirmarAprobacion } from '../hooks/useConfirmarAprobacion';
-import { ClockIcon, XCircleIcon, CheckCircleIcon, EyeIcon } from '../components/bandeja-director/icons';
+import { ClockIcon, XCircleIcon, CheckCircleIcon } from '../components/bandeja-director/icons';
 import { formatFecha, formatCOP } from '../constants/procesodeGrado';
 
 const CONFIG = {
@@ -101,37 +102,17 @@ const ListaSolicitudesDirector = () => {
     },
   ];
 
+  const verDetalle = (s) => navigate(`/tramites/bandeja-director/${estado}/${s.id}`);
+
   const renderAcciones = (s) => (
-    <>
-      {cfg.conAcciones && (
-        <>
-          <button
-            type="button"
-            disabled={accionEnCurso === s.id}
-            onClick={() => pedirAprobacion(s)}
-            className="rounded-lg bg-green-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {accionEnCurso === s.id ? 'Procesando…' : 'Aprobar'}
-          </button>
-          <button
-            type="button"
-            disabled={accionEnCurso === s.id}
-            onClick={() => setSolicitudARechazar(s)}
-            className="rounded-lg bg-primario px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-primario-hover disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            Rechazar
-          </button>
-        </>
-      )}
-      <button
-        type="button"
-        onClick={() => navigate(`/tramites/bandeja-director/${estado}/${s.id}`)}
-        className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 transition hover:bg-gray-50 hover:text-gray-900"
-      >
-        <EyeIcon className="h-3.5 w-3.5" />
-        Ver
-      </button>
-    </>
+    <AccionesSolicitudLista
+      solicitud={s}
+      conAcciones={cfg.conAcciones}
+      accionEnCurso={accionEnCurso}
+      onAprobar={pedirAprobacion}
+      onRechazar={setSolicitudARechazar}
+      onVer={verDetalle}
+    />
   );
 
   const renderMobileCard = (s) => (
@@ -154,34 +135,15 @@ const ListaSolicitudesDirector = () => {
         {s.costo != null && <p className="font-semibold text-gray-700">{formatCOP(s.costo)}</p>}
       </div>
       <div className="mt-4 flex gap-2">
-        {cfg.conAcciones && (
-          <>
-            <button
-              type="button"
-              disabled={accionEnCurso === s.id}
-              onClick={() => pedirAprobacion(s)}
-              className="flex-1 rounded-lg bg-green-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {accionEnCurso === s.id ? 'Proc…' : 'Aprobar'}
-            </button>
-            <button
-              type="button"
-              disabled={accionEnCurso === s.id}
-              onClick={() => setSolicitudARechazar(s)}
-              className="flex-1 rounded-lg bg-primario px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-primario-hover disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Rechazar
-            </button>
-          </>
-        )}
-        <button
-          type="button"
-          onClick={() => navigate(`/tramites/bandeja-director/${estado}/${s.id}`)}
-          className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 transition hover:bg-gray-50"
-        >
-          <EyeIcon className="h-3.5 w-3.5" />
-          Ver
-        </button>
+        <AccionesSolicitudLista
+          movil
+          solicitud={s}
+          conAcciones={cfg.conAcciones}
+          accionEnCurso={accionEnCurso}
+          onAprobar={pedirAprobacion}
+          onRechazar={setSolicitudARechazar}
+          onVer={verDetalle}
+        />
       </div>
     </div>
   );
