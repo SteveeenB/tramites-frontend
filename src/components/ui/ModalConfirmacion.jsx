@@ -24,7 +24,8 @@ const ModalConfirmacion = ({
     pie={(
       <>
         <Boton variante="secundario" onClick={onCancelar} disabled={procesando}>Cancelar</Boton>
-        <Boton variante={variante} onClick={onConfirmar} cargando={procesando}>
+        {/* onConfirmar suele ser async y maneja sus propios errores. */}
+        <Boton variante={variante} onClick={() => { void onConfirmar(); }} cargando={procesando}>
           {textoConfirmar}
         </Boton>
       </>

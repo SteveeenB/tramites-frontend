@@ -122,7 +122,7 @@ const ListaSolicitudesPosgrados = () => {
         }
     }, []);
 
-    useEffect(() => { cargar(); }, [cargar]);
+    useEffect(() => { void cargar(); }, [cargar]);
 
     const cfg = CONFIG[estado];
     if (!cfg) {
@@ -204,8 +204,8 @@ const ListaSolicitudesPosgrados = () => {
 
     // Si el acta de grado ya existe, el botón solo vuelve a descargar la misma
     // (no es irreversible) y no pide confirmación.
-    const clicActaGrado = (s) => {
-        if (s.actaGenerada) handleActaGrado(s);
+    const clicActaGrado = async (s) => {
+        if (s.actaGenerada) await handleActaGrado(s);
         else setConfirmacion({ accion: 'grado', solicitud: s });
     };
 
@@ -284,7 +284,7 @@ const ListaSolicitudesPosgrados = () => {
                 <button
                     type="button"
                     disabled={generandoId === s.id}
-                    onClick={() => clicActaGrado(s)}
+                    onClick={() => { void clicActaGrado(s); }}
                     className="rounded-lg bg-green-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     {generandoId === s.id ? 'Generando…' : etiquetaActaGrado(s)}
@@ -329,7 +329,7 @@ const ListaSolicitudesPosgrados = () => {
                     </button>
                 )}
                 {puedeActaGrado(s) && (
-                    <button type="button" disabled={generandoId === s.id} onClick={() => clicActaGrado(s)}
+                    <button type="button" disabled={generandoId === s.id} onClick={() => { void clicActaGrado(s); }}
                         className="flex-1 rounded-lg bg-green-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-800 disabled:opacity-50">
                         {generandoId === s.id ? 'Generando…' : etiquetaActaGrado(s)}
                     </button>
@@ -364,7 +364,7 @@ const ListaSolicitudesPosgrados = () => {
                 <ModalRechazo
                     solicitud={solicitudARechazar}
                     onClose={() => setSolicitudARechazar(null)}
-                    onExito={() => { setSolicitudARechazar(null); cargar(); }}
+                    onExito={() => { setSolicitudARechazar(null); void cargar(); }}
                 />
             )}
 

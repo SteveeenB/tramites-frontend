@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useBandejaGrado } from '../hooks/useBandejaGrado';
 import EstadoBadge from '../components/bandeja-director/EstadoBadge';
 import ModalRechazo from '../components/bandeja-director/ModalRechazo';
-import { ModalConfirmacion } from '../components/ui';
+import ModalAprobarSolicitud from '../components/bandeja-director/ModalAprobarSolicitud';
 import { solicitudesApi } from '../api/solicitudesApi';
 
 const TIPO_PROYECTO = {
@@ -240,16 +240,9 @@ const DetalleSolicitudGrado = () => {
       )}
 
       {modalAprobar && solicitud && (
-        <ModalConfirmacion
-          titulo="Aprobar solicitud de grado"
-          mensaje={(
-            <p>
-              ¿Aprobar la solicitud de grado de{' '}
-              <strong className="text-gray-900">{solicitud.estudiante?.nombre}</strong>?
-              {' '}Se habilitará el pago de derechos de grado y se enviarán las solicitudes de paz y salvo.
-            </p>
-          )}
-          textoConfirmar="Sí, aprobar"
+        <ModalAprobarSolicitud
+          tipo="grado"
+          nombreEstudiante={solicitud.estudiante?.nombre}
           procesando={!!accionEnCurso}
           onConfirmar={handleAprobar}
           onCancelar={() => setModalAprobar(false)}

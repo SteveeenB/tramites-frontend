@@ -4,7 +4,8 @@ import { useBandejaGrado } from '../hooks/useBandejaGrado';
 import BandejaListadoLayout from '../components/bandeja-director/BandejaListadoLayout';
 import EstadoBadge from '../components/bandeja-director/EstadoBadge';
 import ModalRechazo from '../components/bandeja-director/ModalRechazo';
-import { ModalConfirmacion } from '../components/ui';
+import ModalAprobarSolicitud from '../components/bandeja-director/ModalAprobarSolicitud';
+import { useConfirmarAprobacion } from '../hooks/useConfirmarAprobacion';
 import { ClockIcon, XCircleIcon, CheckCircleIcon, EyeIcon } from '../components/bandeja-director/icons';
 import { formatFecha } from '../constants/procesodeGrado';
 
@@ -84,13 +85,8 @@ const ListaSolicitudesGrado = () => {
   const { bandeja, cargando, error, aprobar, rechazar, accionEnCurso, errorAccion } = useBandejaGrado();
   const [solicitudARechazar, setSolicitudARechazar] = useState(null);
   // Hallazgo #4: aprobar no se puede deshacer, así que se confirma primero.
-  const [solicitudAAprobar, setSolicitudAAprobar] = useState(null);
-
-  // `aprobar` ya captura el error en `errorAccion`; el modal se cierra al terminar.
-  const confirmarAprobacion = async () => {
-    await aprobar(solicitudAAprobar.id);
-    setSolicitudAAprobar(null);
-  };
+  const { solicitudAAprobar, pedirAprobacion, cancelarAprobacion, confirmarAprobacion } =
+    useConfirmarAprobacion(aprobar);
 
   const cfg = CONFIG[estado];
   const solicitudes = bandeja[estado] ?? [];
@@ -157,7 +153,7 @@ const ListaSolicitudesGrado = () => {
           <button
             type="button"
             disabled={accionEnCurso === s.id}
-            onClick={() => setSolicitudAAprobar(s)}
+            onClick={() => pedirAprobacion(s)}
             className="rounded-lg bg-green-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {accionEnCurso === s.id ? 'Procesando…' : 'Aprobar'}
@@ -216,7 +212,7 @@ const ListaSolicitudesGrado = () => {
             <button
               type="button"
               disabled={accionEnCurso === s.id}
-              onClick={() => setSolicitudAAprobar(s)}
+              onClick={() => pedirAprobacion(s)}
               className="flex-1 rounded-lg bg-green-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {accionEnCurso === s.id ? 'Proc…' : 'Aprobar'}
@@ -263,25 +259,18 @@ const ListaSolicitudesGrado = () => {
         <ModalRechazo
           solicitud={solicitudARechazar}
           procesando={accionEnCurso === solicitudARechazar.id}
-          onConfirmar={(id, motivo) => { rechazar(id, motivo); setSolicitudARechazar(null); }}
+          onConfirmar={(id, motivo) => { void rechazar(id, motivo); setSolicitudARechazar(null); }}
           onCancelar={() => setSolicitudARechazar(null)}
         />
       )}
 
       {solicitudAAprobar && (
-        <ModalConfirmacion
-          titulo="Aprobar solicitud de grado"
-          mensaje={(
-            <p>
-              ¿Aprobar la solicitud de grado de{' '}
-              <strong className="text-gray-900">{solicitudAAprobar.estudiante?.nombre}</strong>?
-              {' '}Se habilitará el pago de derechos de grado y se enviarán las solicitudes de paz y salvo.
-            </p>
-          )}
-          textoConfirmar="Sí, aprobar"
+        <ModalAprobarSolicitud
+          tipo="grado"
+          nombreEstudiante={solicitudAAprobar.estudiante?.nombre}
           procesando={accionEnCurso === solicitudAAprobar.id}
           onConfirmar={confirmarAprobacion}
-          onCancelar={() => setSolicitudAAprobar(null)}
+          onCancelar={cancelarAprobacion}
         />
       )}
     </>

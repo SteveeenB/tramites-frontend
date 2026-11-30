@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useBandejaDirector } from '../hooks/useBandejaDirector';
 import EstadoBadge from '../components/bandeja-director/EstadoBadge';
 import ModalRechazo from '../components/bandeja-director/ModalRechazo';
-import { ModalConfirmacion } from '../components/ui';
+import ModalAprobarSolicitud from '../components/bandeja-director/ModalAprobarSolicitud';
 import { formatFecha, formatCOP } from '../constants/procesodeGrado';
 
 const DetalleSolicitudDirector = () => {
@@ -128,16 +128,9 @@ const DetalleSolicitudDirector = () => {
       )}
 
       {modalAprobar && solicitud && (
-        <ModalConfirmacion
-          titulo="Aprobar solicitud"
-          mensaje={(
-            <p>
-              ¿Aprobar la solicitud de terminación de materias de{' '}
-              <strong className="text-gray-900">{solicitud.estudiante?.nombre}</strong>?
-              {' '}El estudiante será notificado.
-            </p>
-          )}
-          textoConfirmar="Sí, aprobar"
+        <ModalAprobarSolicitud
+          tipo="terminacion"
+          nombreEstudiante={solicitud.estudiante?.nombre}
           procesando={!!accionEnCurso}
           onConfirmar={handleAprobar}
           onCancelar={() => setModalAprobar(false)}
