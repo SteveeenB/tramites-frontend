@@ -5,22 +5,22 @@ import ModalAprobarSolicitud from './ModalAprobarSolicitud';
 /**
  * Botones «Rechazar» / «Aprobar Solicitud» del detalle de una solicitud del
  * Director, con sus dos modales. Hallazgo #4: aprobar pide confirmación.
- * `onAprobar()` y `onRechazar(id, motivo)` son async; la página decide qué
- * hacer después (p. ej. volver a la lista).
+ * `onAprobar()` y `onRechazar(id, motivo)` son async y devuelven true si la
+ * acción funcionó. Hallazgo #32: solo entonces se llama a `onExito` (p. ej.
+ * volver a la lista); si falla, el modal se cierra y la página muestra el error.
  */
-const DecisionSolicitudDetalle = ({ tipo, solicitud, accionEnCurso, onAprobar, onRechazar }) => {
+const DecisionSolicitudDetalle = ({ tipo, solicitud, accionEnCurso, onAprobar, onRechazar, onExito }) => {
   const [modalRechazo, setModalRechazo] = useState(false);
   const [modalAprobar, setModalAprobar] = useState(false);
 
-  const confirmarAprobacion = async () => {
-    await onAprobar();
-    setModalAprobar(false);
+  const terminar = (ok, cerrarModal) => {
+    cerrarModal(false);
+    if (ok) onExito?.();
   };
 
-  const confirmarRechazo = async (id, motivo) => {
-    await onRechazar(id, motivo);
-    setModalRechazo(false);
-  };
+  const confirmarAprobacion = async () => terminar(await onAprobar(), setModalAprobar);
+
+  const confirmarRechazo = async (id, motivo) => terminar(await onRechazar(id, motivo), setModalRechazo);
 
   return (
     <>

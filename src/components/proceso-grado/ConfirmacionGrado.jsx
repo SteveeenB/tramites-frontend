@@ -13,6 +13,12 @@ import DescargarActaGrado from './DescargarActaGrado';
 /* ─── Constantes ─────────────────────────────────────────────────────── */
 const COSTO_CEREMONIA_EXTRA = 40000;
 const BANCOS = ['Bancolombia', 'Banco de Bogotá', 'Banco de Occidente', 'Davivienda', 'BBVA Colombia', 'Nequi'];
+// Hallazgo #28: nombres legibles de las dependencias de paz y salvo; las demás
+// (BIBLIOTECA, TESORERIA…) se muestran como llegan.
+const ETIQUETA_DEPENDENCIA = {
+  DIRECTOR_PROGRAMA: 'Director de Programa',
+  POSGRADOS: 'Unidad de Posgrados',
+};
 
 const SeccionPago = ({ solicitudGrado, onPagoConfirmado }) => {
   const [mostrarModal, setMostrarModal] = useState(false);
@@ -79,8 +85,8 @@ const SeccionPazYSalvo = ({ solicitudId, onTodosAprobados }) => {
   }, [solicitudId, onTodosAprobados]);
 
   useEffect(() => {
-    cargar();
-    const intervalo = setInterval(() => { if (!estado?.todosAprobados) cargar(); }, 30000);
+    void cargar();
+    const intervalo = setInterval(() => { if (!estado?.todosAprobados) void cargar(); }, 30000);
     return () => clearInterval(intervalo);
   }, [cargar, estado?.todosAprobados]);
 
@@ -129,7 +135,7 @@ const SeccionPazYSalvo = ({ solicitudId, onTodosAprobados }) => {
             const esRechazado = ps.estado === 'RECHAZADO';
             return (
               <div key={ps.id} className={`flex items-center justify-between rounded-lg border px-4 py-2.5 ${esAprobado ? 'border-green-200 bg-green-50' : esRechazado ? 'border-red-200 bg-red-50' : 'border-gray-200 bg-white'}`}>
-                <span className="text-sm font-medium text-gray-700">{ps.tipoDependencia === 'DIRECTOR_PROGRAMA' ? 'Director de Programa' : ps.tipoDependencia}</span>
+                <span className="text-sm font-medium text-gray-700">{ETIQUETA_DEPENDENCIA[ps.tipoDependencia] ?? ps.tipoDependencia}</span>
                 <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${esAprobado ? 'bg-green-100 text-green-700' : esRechazado ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>
                   {esAprobado ? 'A paz y salvo' : esRechazado ? 'Deuda pendiente' : 'Pendiente'}
                 </span>

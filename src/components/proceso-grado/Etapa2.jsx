@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SendIcon } from './icons';
 import ConfirmacionGrado from './ConfirmacionGrado';
-import { parseFecha } from '../../constants/procesodeGrado';
+import { parseFecha, labelTipoProyecto } from '../../constants/procesodeGrado';
 
 const EstadoBadge = ({ estado }) => {
   const config = {
@@ -48,7 +48,7 @@ const SolicitudEnviada = ({ solicitudGrado }) => {
           <p className="text-sm font-semibold text-gray-800 leading-snug">{solicitudGrado.tituloProyecto}</p>
           {solicitudGrado.tipoProyecto && (
             <p className="mt-1 text-xs text-gray-500">
-              {solicitudGrado.tipoProyecto.replace(/_/g, ' ').toLowerCase().replace(/^\w/, c => c.toUpperCase())}
+              {labelTipoProyecto(solicitudGrado.tipoProyecto)}
             </p>
           )}
         </div>

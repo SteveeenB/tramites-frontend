@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import PosgradosHeader from '../../components/posgrados/PosgradosHeader';
 import { tiposSolicitudApi } from '../../api/tiposSolicitudApi';
+import { useAuth } from '../../hooks/useAuth';
+import { MENU_BY_ROLE } from '../../config/menuConfig';
 
 const formatPesos = (n) =>
   new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(n || 0);
@@ -64,13 +66,18 @@ const ModalEditarCosto = ({ tipo, onGuardar, onCancelar }) => {
 
 /* ─── Sección principal ─────────────────────────────────────────────── */
 const SeccionTiposTramite = () => {
+  // Hallazgo #10: la misma pantalla la abren Posgrados («Tarifas de Trámites») y
+  // el Administrador («Tipos de Trámite»); el título sigue al menú de cada rol.
+  const { usuario } = useAuth();
+  const titulo = MENU_BY_ROLE[usuario?.rol]?.find((item) => item.id === 'tipos-tramite')?.label
+    ?? 'Tipos de Trámite';
   const [tipos, setTipos] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
   const [editando, setEditando] = useState(null);
 
   useEffect(() => {
-    tiposSolicitudApi.getAll()
+    void tiposSolicitudApi.getAll()
       .then(setTipos)
       .catch((e) => setError(e.message || 'Error al cargar los tipos de trámite'))
       .finally(() => setCargando(false));
@@ -84,8 +91,8 @@ const SeccionTiposTramite = () => {
   return (
     <div>
       <PosgradosHeader
-        breadcrumb="Catálogos / Tipos de Trámite"
-        titulo="Tipos de Trámite"
+        breadcrumb={`Catálogos / ${titulo}`}
+        titulo={titulo}
         descripcion="Configura los costos de los trámites disponibles."
       />
 

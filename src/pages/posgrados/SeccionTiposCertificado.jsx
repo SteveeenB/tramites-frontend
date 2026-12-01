@@ -43,12 +43,12 @@ const SeccionTiposCertificado = () => {
     }
   }, []);
 
-  useEffect(() => { cargar(); }, [cargar]);
+  useEffect(() => { void cargar(); }, [cargar]);
 
   const toggleActivo = async (tipo) => {
     try {
       await apiClient(`/admin/tipos-certificado/${tipo.id}/activo?valor=${!tipo.activo}`, { method: 'PATCH' });
-      cargar();
+      void cargar();
     } catch (e) { setError(e.message); }
   };
 
@@ -107,7 +107,7 @@ const SeccionTiposCertificado = () => {
               <thead>
                 <tr className="border-b border-gray-200 bg-gray-50 text-sm font-semibold text-gray-600">
                   <th className="px-4 py-3 text-left">Código</th>
-                  <th className="px-4 py-3 text-left">Label</th>
+                  <th className="px-4 py-3 text-left">Nombre visible</th>
                   <th className="px-4 py-3 text-right">Precio digital</th>
                   <th className="px-4 py-3 text-right">+ Logística física</th>
                   <th className="px-4 py-3 text-center">Activo</th>

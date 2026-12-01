@@ -4,14 +4,9 @@ import { useAuth } from '../hooks/useAuth';
 import PanelLayout from '../components/layout/PanelLayout';
 import FileSlot from '../components/proceso-grado/FileSlot';
 import { solicitudesApi } from '../api/solicitudesApi';
+import { TIPO_PROYECTO } from '../constants/procesodeGrado';
 
-const TIPOS_PROYECTO = [
-  { value: 'INVESTIGACION',     label: 'Trabajo de Investigación' },
-  { value: 'MONOGRAFIA',        label: 'Monografía' },
-  { value: 'SISTEMATIZACION',   label: 'Sistematización del Conocimiento' },
-  { value: 'TRABAJO_DIRIGIDO',  label: 'Trabajo Dirigido' },
-  { value: 'PASANTIA',          label: 'Pasantía' },
-];
+const TIPOS_PROYECTO = Object.entries(TIPO_PROYECTO).map(([value, label]) => ({ value, label }));
 
 const SolicitudGradoPage = () => {
   const { usuario } = useAuth();
@@ -26,6 +21,12 @@ const SolicitudGradoPage = () => {
 
   const [enviando, setEnviando] = useState(false);
   const [error, setError]       = useState('');
+
+  // Hallazgo #26: al corregir cualquier campo o archivo se borra el error del envío anterior.
+  const alCambiar = (setter) => (valor) => {
+    setError('');
+    setter(valor);
+  };
 
   const camposInvalidos =
     !tituloProyecto.trim() ||
@@ -91,7 +92,7 @@ const SolicitudGradoPage = () => {
                     id="titulo-proyecto"
                     type="text"
                     value={tituloProyecto}
-                    onChange={(e) => setTituloProyecto(e.target.value)}
+                    onChange={(e) => alCambiar(setTituloProyecto)(e.target.value)}
                     placeholder="Ingrese el título de su proyecto o tesis"
                     className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm text-gray-800 placeholder-gray-400 outline-none transition focus:border-red-300 focus:ring-2 focus:ring-primario-borde"
                   />
@@ -104,7 +105,7 @@ const SolicitudGradoPage = () => {
                   <textarea
                     id="resumen-proyecto"
                     value={resumen}
-                    onChange={(e) => setResumen(e.target.value)}
+                    onChange={(e) => alCambiar(setResumen)(e.target.value)}
                     placeholder="Describa brevemente su proyecto o tesis"
                     rows={5}
                     className="w-full resize-none rounded-lg border border-gray-300 px-4 py-3 text-sm text-gray-800 placeholder-gray-400 outline-none transition focus:border-red-300 focus:ring-2 focus:ring-primario-borde"
@@ -118,7 +119,7 @@ const SolicitudGradoPage = () => {
                   <select
                     id="tipo-proyecto"
                     value={tipoProyecto}
-                    onChange={(e) => setTipoProyecto(e.target.value)}
+                    onChange={(e) => alCambiar(setTipoProyecto)(e.target.value)}
                     className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm text-gray-800 outline-none transition focus:border-red-300 focus:ring-2 focus:ring-primario-borde"
                   >
                     <option value="">Seleccione el tipo de proyecto</option>
@@ -142,7 +143,7 @@ const SolicitudGradoPage = () => {
                   accept="image/png,image/jpeg,.png,.jpg,.jpeg"
                   icon="image"
                   file={foto}
-                  onChange={setFoto}
+                  onChange={alCambiar(setFoto)}
                 />
                 <FileSlot
                   label="Acta de Sustentación"
@@ -151,7 +152,7 @@ const SolicitudGradoPage = () => {
                   accept="application/pdf,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx"
                   icon="doc"
                   file={actaSustentacion}
-                  onChange={setActaSustentacion}
+                  onChange={alCambiar(setActaSustentacion)}
                 />
                 <FileSlot
                   label="Certificado de Inglés"
@@ -160,7 +161,7 @@ const SolicitudGradoPage = () => {
                   accept="application/pdf,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx,image/png,image/jpeg,.png,.jpg,.jpeg"
                   icon="upload"
                   file={certificadoIngles}
-                  onChange={setCertificadoIngles}
+                  onChange={alCambiar(setCertificadoIngles)}
                 />
               </div>
             </section>

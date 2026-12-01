@@ -13,15 +13,7 @@ const DetalleSolicitudDirector = () => {
   const solicitud = Object.values(bandeja).flat().find(s => String(s.id) === String(id));
   const esPendiente = solicitud?.estado === 'EN_REVISION';
 
-  const handleAprobar = async () => {
-    await aprobar(solicitud.id);
-    navigate(`/tramites/bandeja-director/${estado}`);
-  };
-
-  const handleRechazar = async (sid, motivo) => {
-    await rechazar(sid, motivo);
-    navigate(`/tramites/bandeja-director/${estado}`);
-  };
+  const volverALista = () => navigate(`/tramites/bandeja-director/${estado}`);
 
   return (
     <>
@@ -94,8 +86,9 @@ const DetalleSolicitudDirector = () => {
               tipo="terminacion"
               solicitud={solicitud}
               accionEnCurso={accionEnCurso}
-              onAprobar={handleAprobar}
-              onRechazar={handleRechazar}
+              onAprobar={() => aprobar(solicitud.id)}
+              onRechazar={rechazar}
+              onExito={volverALista}
             />
           )}
         </div>

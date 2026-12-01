@@ -45,3 +45,14 @@ export const formatearFechaGrado = (iso) => {
   });
   return txt.charAt(0).toUpperCase() + txt.slice(1);
 };
+
+// Tipos de proyecto de grado (código del backend → texto visible).
+export const TIPO_PROYECTO = {
+  INVESTIGACION:    'Trabajo de Investigación',
+  MONOGRAFIA:       'Monografía',
+  SISTEMATIZACION:  'Sistematización del Conocimiento',
+  TRABAJO_DIRIGIDO: 'Trabajo Dirigido',
+  PASANTIA:         'Pasantía',
+};
+
+export const labelTipoProyecto = (codigo) => TIPO_PROYECTO[codigo] ?? codigo;
