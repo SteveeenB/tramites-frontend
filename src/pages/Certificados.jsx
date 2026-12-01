@@ -136,7 +136,7 @@ const Certificados = () => {
         setCargando(false);
       }
     };
-    cargarHistorial();
+    void cargarHistorial();
   }, [usuario]);
 
   // ── Acciones ──────────────────────────────────────────────────────
@@ -320,7 +320,7 @@ const Certificados = () => {
             <ul className="space-y-1 text-sm text-amber-700 list-disc list-inside leading-relaxed">
               <li>Dispone de 3 días para cancelar el recibo de pago generado.</li>
               <li>Solo puede tener una solicitud vigente por tipo de certificado.</li>
-              <li>El pago puede realizarse en Bancolombia, Davivienda o Banco de Bogotá.</li>
+              <li>El pago se realiza en línea por Wompi (tarjeta, PSE o Nequi).</li>
               <li>Una vez confirmado el pago, el certificado digital se envía al correo en 3 a 5 minutos.</li>
               <li>Si elige modalidad física, el documento digital también queda disponible para descarga.</li>
             </ul>

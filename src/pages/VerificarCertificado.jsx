@@ -28,7 +28,7 @@ export default function VerificarCertificado() {
 
     // Si viene el código en la URL, verificar automáticamente
     useEffect(() => {
-        if (codigoUrl) verificar(codigoUrl);
+        if (codigoUrl) void verificar(codigoUrl);
     }, [codigoUrl]);
 
     return (
@@ -53,21 +53,21 @@ export default function VerificarCertificado() {
                         <p className="mb-4 text-sm text-gray-600 leading-6">
                             Ingresa el código de verificación que aparece en el certificado expedido por la
                             Sección de Posgrados de la Universidad Francisco de Paula Santander.
-                            El código tiene el formato <strong>UFPS-TM-XXX-XXXX</strong>.
+                            El código tiene el formato <strong>UFPS-TM-XXX-XXXX</strong> (actas de terminación) o <strong>UFPS-CERT-XXX-XXXX</strong> (constancias y certificados).
                         </p>
                         <div className="flex gap-3">
                             <input
                                 type="text"
                                 value={codigo}
                                 onChange={(e) => setCodigo(e.target.value)}
-                                onKeyDown={(e) => e.key === 'Enter' && verificar(codigo)}
+                                onKeyDown={(e) => { if (e.key === 'Enter') void verificar(codigo); }}
                                 placeholder="Ej: UFPS-TM-55-0010"
                                 aria-label="Código de verificación"
                                 className="flex-1 rounded-lg border border-gray-200 px-4 py-3 text-sm font-mono text-gray-800 focus:border-red-300 focus:outline-none focus:ring-2 focus:ring-primario-borde"
                             />
                             <button
                                 type="button"
-                                onClick={() => verificar(codigo)}
+                                onClick={() => { void verificar(codigo); }}
                                 disabled={cargando || !codigo.trim()}
                                 className="inline-flex items-center gap-2 rounded-lg bg-primario px-5 py-3 text-sm font-semibold text-white hover:bg-primario-hover disabled:opacity-50 disabled:cursor-not-allowed"
                             >
@@ -126,7 +126,7 @@ export default function VerificarCertificado() {
                                     </div>
                                     <div className="rounded-lg bg-gray-50 p-4">
                                         <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">Fecha de expedición</p>
-                                        <p className="text-sm font-semibold text-gray-900">{resultado.fechaAprobacion}</p>
+                                        <p className="text-sm font-semibold text-gray-900">{resultado.fechaExpedicion ?? resultado.fechaAprobacion ?? '—'}</p>
                                     </div>
                                     <div className="rounded-lg bg-gray-50 p-4">
                                         <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">Código de verificación</p>

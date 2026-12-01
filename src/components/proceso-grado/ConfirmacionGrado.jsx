@@ -12,7 +12,12 @@ import DescargarActaGrado from './DescargarActaGrado';
 
 /* ─── Constantes ─────────────────────────────────────────────────────── */
 const COSTO_CEREMONIA_EXTRA = 40000;
-const BANCOS = ['Bancolombia', 'Banco de Bogotá', 'Banco de Occidente', 'Davivienda', 'BBVA Colombia', 'Nequi'];
+// Hallazgo #28: nombres legibles de las dependencias de paz y salvo; las demás
+// (BIBLIOTECA, TESORERIA…) se muestran como llegan.
+const ETIQUETA_DEPENDENCIA = {
+  DIRECTOR_PROGRAMA: 'Director de Programa',
+  POSGRADOS: 'Unidad de Posgrados',
+};
 
 const SeccionPago = ({ solicitudGrado, onPagoConfirmado }) => {
   const [mostrarModal, setMostrarModal] = useState(false);
@@ -79,8 +84,8 @@ const SeccionPazYSalvo = ({ solicitudId, onTodosAprobados }) => {
   }, [solicitudId, onTodosAprobados]);
 
   useEffect(() => {
-    cargar();
-    const intervalo = setInterval(() => { if (!estado?.todosAprobados) cargar(); }, 30000);
+    void cargar();
+    const intervalo = setInterval(() => { if (!estado?.todosAprobados) void cargar(); }, 30000);
     return () => clearInterval(intervalo);
   }, [cargar, estado?.todosAprobados]);
 
@@ -129,7 +134,7 @@ const SeccionPazYSalvo = ({ solicitudId, onTodosAprobados }) => {
             const esRechazado = ps.estado === 'RECHAZADO';
             return (
               <div key={ps.id} className={`flex items-center justify-between rounded-lg border px-4 py-2.5 ${esAprobado ? 'border-green-200 bg-green-50' : esRechazado ? 'border-red-200 bg-red-50' : 'border-gray-200 bg-white'}`}>
-                <span className="text-sm font-medium text-gray-700">{ps.tipoDependencia === 'DIRECTOR_PROGRAMA' ? 'Director de Programa' : ps.tipoDependencia}</span>
+                <span className="text-sm font-medium text-gray-700">{ETIQUETA_DEPENDENCIA[ps.tipoDependencia] ?? ps.tipoDependencia}</span>
                 <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${esAprobado ? 'bg-green-100 text-green-700' : esRechazado ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>
                   {esAprobado ? 'A paz y salvo' : esRechazado ? 'Deuda pendiente' : 'Pendiente'}
                 </span>
@@ -152,13 +157,13 @@ const SeccionPazYSalvo = ({ solicitudId, onTodosAprobados }) => {
 
 /* ─── Modal pago adicional ceremonia ─────────────────────────────────── */
 const ModalPagoCeremonia = ({ fecha, solicitudId, cedula, onClose, onExito }) => {
-  const [tipoPersona, setTipoPersona] = useState('');
-  const [banco, setBanco] = useState('');
+  // El medio de pago (tarjeta, PSE o Nequi) se elige en el checkout de Wompi;
+  // aquí ya no se piden banco ni tipo de persona, que nunca se enviaban al backend.
   const [acepta, setAcepta] = useState(false);
   const [procesando, setProcesando] = useState(false);
 
   const valorFmt = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(COSTO_CEREMONIA_EXTRA);
-  const puedeConfirmar = tipoPersona && banco && acepta && !procesando;
+  const puedeConfirmar = acepta && !procesando;
   const handlePagar = async () => {
     setProcesando(true);
     try {
@@ -213,25 +218,6 @@ const ModalPagoCeremonia = ({ fecha, solicitudId, cedula, onClose, onExito }) =>
                   <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Total</p>
                   <p className="text-xl font-bold text-gray-900">{valorFmt}</p>
                 </div>
-              </div>
-              <div className="mb-4">
-                <label className="mb-2 block text-sm font-semibold text-gray-700">Tipo de persona</label>
-                <div className="grid grid-cols-2 gap-3">
-                  {['Natural', 'Jurídica'].map((t) => (
-                    <button key={t} type="button" onClick={() => setTipoPersona(t)}
-                      className={`rounded-lg border-2 px-4 py-3 text-sm font-semibold transition ${tipoPersona === t ? 'border-red-600 bg-red-50 text-red-700' : 'border-gray-200 bg-white text-gray-600'}`}>
-                      Persona {t}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="mb-4">
-                <label className="mb-2 block text-sm font-semibold text-gray-700">Selecciona tu banco</label>
-                <select value={banco} onChange={(e) => setBanco(e.target.value)}
-                  className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-800 focus:border-red-300 focus:outline-none focus:ring-2 focus:ring-primario-borde">
-                  <option value="">— Selecciona una entidad —</option>
-                  {BANCOS.map((b) => <option key={b} value={b}>{b}</option>)}
-                </select>
               </div>
               <label className="mb-5 flex cursor-pointer items-start gap-3">
                 <input type="checkbox" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} className="mt-0.5 h-4 w-4 rounded border-gray-300 accent-red-600" />

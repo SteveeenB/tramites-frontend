@@ -111,12 +111,12 @@ const SeccionReportes = () => {
   }, []);
 
   useEffect(() => {
-    consultar(rangoInicial.desde, rangoInicial.hasta);
+    void consultar(rangoInicial.desde, rangoInicial.hasta);
   }, [consultar, rangoInicial]);
 
   const onSubmit = (e) => {
     e.preventDefault();
-    consultar(desde, hasta);
+    void consultar(desde, hasta);
   };
 
   const ingresos = datos?.ingresosPorTramite || [];
@@ -205,7 +205,7 @@ const SeccionReportes = () => {
               <div className="mb-6 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
                 <div className="border-b border-slate-100 px-6 py-4">
                   <h3 className="text-base font-bold text-slate-900">Tiempo promedio de aprobación por Director</h3>
-                  <p className="text-xs text-slate-500">Promedio de días desde la radicación hasta la decisión.</p>
+                  <p className="text-xs text-slate-500">Promedio de días desde que la solicitud entra a revisión (después del pago) hasta la decisión del Director.</p>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">

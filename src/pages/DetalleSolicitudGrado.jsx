@@ -4,14 +4,7 @@ import { useBandejaGrado } from '../hooks/useBandejaGrado';
 import EstadoBadge from '../components/bandeja-director/EstadoBadge';
 import DecisionSolicitudDetalle from '../components/bandeja-director/DecisionSolicitudDetalle';
 import { solicitudesApi } from '../api/solicitudesApi';
-
-const TIPO_PROYECTO = {
-  INVESTIGACION:    'Trabajo de Investigación',
-  MONOGRAFIA:       'Monografía',
-  SISTEMATIZACION:  'Sistematización del Conocimiento',
-  TRABAJO_DIRIGIDO: 'Trabajo Dirigido',
-  PASANTIA:         'Pasantía',
-};
+import { formatFecha, labelTipoProyecto } from '../constants/procesodeGrado';
 
 const TIPO_DOC = {
   FOTO_ESTUDIANTE:    'Fotografía del Estudiante',
@@ -89,21 +82,13 @@ const DetalleSolicitudGrado = () => {
   useEffect(() => {
     if (!id) return;
     setCargandoDocs(true);
-    solicitudesApi.getDocumentos(Number(id), usuario?.cedula)
+    void solicitudesApi.getDocumentos(Number(id), usuario?.cedula)
       .then(setDocumentos)
       .catch(() => setDocumentos([]))
       .finally(() => setCargandoDocs(false));
   }, [id, usuario?.cedula]);
 
-  const handleAprobar = async () => {
-    await aprobar(solicitud.id);
-    navigate(`/tramites/bandeja-director/grado/${estado}`);
-  };
-
-  const handleRechazar = async (sid, motivo) => {
-    await rechazar(sid, motivo);
-    navigate(`/tramites/bandeja-director/grado/${estado}`);
-  };
+  const volverALista = () => navigate(`/tramites/bandeja-director/grado/${estado}`);
 
   return (
     <>
@@ -142,7 +127,7 @@ const DetalleSolicitudGrado = () => {
                       </h2>
                       {solicitud.tipoProyecto && (
                         <p className="mt-0.5 text-sm text-gray-500">
-                          {TIPO_PROYECTO[solicitud.tipoProyecto] ?? solicitud.tipoProyecto}
+                          {labelTipoProyecto(solicitud.tipoProyecto)}
                         </p>
                       )}
                     </div>
@@ -161,7 +146,7 @@ const DetalleSolicitudGrado = () => {
                     </div>
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Fecha</p>
-                      <p className="mt-0.5 text-sm font-medium text-gray-800">{solicitud.fechaSolicitud || '—'}</p>
+                      <p className="mt-0.5 text-sm font-medium text-gray-800">{solicitud.fechaSolicitud ? formatFecha(solicitud.fechaSolicitud) : '—'}</p>
                     </div>
                   </div>
 
@@ -205,8 +190,9 @@ const DetalleSolicitudGrado = () => {
                     tipo="grado"
                     solicitud={solicitud}
                     accionEnCurso={accionEnCurso}
-                    onAprobar={handleAprobar}
-                    onRechazar={handleRechazar}
+                    onAprobar={() => aprobar(solicitud.id)}
+                    onRechazar={rechazar}
+                    onExito={volverALista}
                   />
                 )}
 
