@@ -154,7 +154,7 @@ const SeccionDependencias = () => {
                     </td>
                     <td className="px-4 py-3 text-center">
                       <button type="button" onClick={() => toggleActivo(dep)}
-                        title={dep.activa ? 'Click para desactivar' : 'Click para reactivar'}
+                        title={dep.activa ? 'Haz clic para desactivar' : 'Haz clic para reactivar'}
                         className={`rounded-full px-3 py-0.5 text-xs font-semibold transition hover:opacity-80 ${
                           dep.activa
                             ? 'bg-emerald-100 text-emerald-700'
