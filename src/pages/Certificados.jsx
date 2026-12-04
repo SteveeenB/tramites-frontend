@@ -70,6 +70,22 @@ const ReceiptIcon = () => (
   </svg>
 );
 
+// ── Vencimiento por fecha ──────────────────────────────────────────────
+// El backend solo marca VENCIDA cuando alguien intenta pagar. Mientras tanto,
+// un recibo PENDIENTE_PAGO cuya fecha de vencimiento ya pasó se muestra como vencido.
+const estaVencidoPorFecha = (item, hoy = inicioDelDia()) =>
+  item.estado === 'PENDIENTE_PAGO'
+  && Boolean(item.fechaVencimientoPago)
+  && parseFecha(item.fechaVencimientoPago) < hoy;
+
+const estadoEfectivo = (item) => (estaVencidoPorFecha(item) ? 'VENCIDA' : item.estado);
+
+function inicioDelDia() {
+  const hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
+  return hoy;
+}
+
 // ── Costo total mostrado en una fila del historial ────────────────────
 const computeCosto = (item, tipos) => {
   if (item.costo != null) return item.costo;
@@ -101,6 +117,8 @@ const Certificados = () => {
   const deltaFisico = cert?.costoLogisticaFisica || 0;
   const precio = modalidad === 'FISICA' ? precioBase + deltaFisico : precioBase;
 
+  // Un PENDIENTE_PAGO vencido por fecha sigue bloqueando: el backend (CertificadoService)
+  // solo lo libera cuando alguien intenta pagarlo y lo marca VENCIDA.
   const tieneVigente = historial.some(
     (item) => item.tipoCertificado === certSeleccionado && item.estado === 'PENDIENTE_PAGO'
   );
@@ -111,7 +129,7 @@ const Certificados = () => {
 
   // ── Carga inicial ──────────────────────────────────────────────────
   useEffect(() => {
-    apiClient('/certificados/tipos')
+    void apiClient('/certificados/tipos')
       .then((data) => {
         if (!data) return;
         setTipos(data);
@@ -213,7 +231,7 @@ const Certificados = () => {
         <div class="row"><strong>Fecha solicitud:</strong><span>${formatFecha(item.fechaSolicitud)}</span></div>
         <div class="row"><strong>Vencimiento:</strong><span>${formatFecha(item.fechaVencimientoPago)}</span></div>
         <div class="valor">${formatPesos(item.costo)}</div>
-        <p style="font-size:12px;color:${C.textoSuave}">Pague por PSE o en ventanilla antes de la fecha de vencimiento.</p>
+        <p style="font-size:12px;color:${C.textoSuave}">Pague en línea por Wompi (tarjeta, PSE o Nequi) antes de la fecha de vencimiento.</p>
       </div></body></html>
     `);
     w.document.close();
@@ -249,7 +267,7 @@ const Certificados = () => {
             className="flex-1 rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">
             Rechazar
           </button>
-          <button type="button" onClick={() => { setMostrarConfirmacion(false); handleGenerarRecibo(); }}
+          <button type="button" onClick={() => { setMostrarConfirmacion(false); void handleGenerarRecibo(); }}
             className="flex-1 rounded-lg bg-primario px-4 py-2.5 text-sm font-semibold text-white hover:bg-primario-hover">
             Aceptar
           </button>
@@ -261,9 +279,10 @@ const Certificados = () => {
   // Botones de acción de una solicitud. Se usan en la tabla (escritorio) y en las
   // tarjetas (móvil).
   const renderAcciones = (item) => {
-    const descargable = ESTADOS_DESCARGABLES.has(item.estado);
-    const esPendiente = item.estado === 'PENDIENTE_PAGO';
-    const esVencida   = item.estado === 'VENCIDA';
+    const estado      = estadoEfectivo(item);
+    const descargable = ESTADOS_DESCARGABLES.has(estado);
+    const esPendiente = estado === 'PENDIENTE_PAGO';
+    const esVencida   = estado === 'VENCIDA';
     return (
       <div className="flex flex-col items-stretch gap-1.5">
         {esPendiente && (
@@ -272,14 +291,14 @@ const Certificados = () => {
               className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50">
               <ReceiptIcon /> Recibo
             </button>
-            <button type="button" onClick={() => handlePagar(item.id)} disabled={pagando === item.id}
+            <button type="button" onClick={() => { void handlePagar(item.id); }} disabled={pagando === item.id}
               className="rounded-lg bg-green-700 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-green-800 disabled:opacity-60 disabled:cursor-not-allowed">
               {pagando === item.id ? 'Procesando…' : 'Pagar'}
             </button>
           </>
         )}
         {descargable && (
-          <button type="button" onClick={() => handleDescargarPdf(item.id)} disabled={descargandoId === item.id}
+          <button type="button" onClick={() => { void handleDescargarPdf(item.id); }} disabled={descargandoId === item.id}
             className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primario px-3 py-1.5 text-xs font-bold text-white transition hover:bg-primario-hover disabled:opacity-60">
             <DownloadIcon />
             {descargandoId === item.id ? 'Descargando…' : 'Descargar PDF'}
@@ -436,8 +455,9 @@ const Certificados = () => {
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {historial.map((item, idx) => {
-                  const badge = ESTADOS_BADGE[item.estado] || {
-                    label: item.estado,
+                  const estado = estadoEfectivo(item);
+                  const badge = ESTADOS_BADGE[estado] || {
+                    label: estado,
                     className: 'bg-gray-100 text-gray-600',
                   };
                   return (
@@ -473,8 +493,9 @@ const Certificados = () => {
           {/* Móvil: una tarjeta por solicitud (la tabla de 8 columnas se cortaba) */}
           <ul className="divide-y divide-gray-100 md:hidden">
             {historial.map((item) => {
-              const badge = ESTADOS_BADGE[item.estado] || {
-                label: item.estado,
+              const estado = estadoEfectivo(item);
+              const badge = ESTADOS_BADGE[estado] || {
+                label: estado,
                 className: 'bg-gray-100 text-gray-600',
               };
               return (

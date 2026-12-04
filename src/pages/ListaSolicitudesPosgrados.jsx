@@ -6,8 +6,7 @@ import EstadoBadge from '../components/bandeja-director/EstadoBadge';
 import { ClockIcon, XCircleIcon, CheckCircleIcon } from '../components/bandeja-director/icons';
 import { formatFecha } from '../constants/procesodeGrado';
 import { ModalConfirmacion } from '../components/ui';
-
-const ESTADOS_PENDIENTE = ['EN_REVISION', 'PENDIENTE_PAGO', 'APROBADA_DIRECTOR'];
+import { ESTADOS_APROBADA_POSGRADOS, ESTADOS_FINALES_POSGRADOS } from '../constants/estadosBandejaPosgrados';
 
 const CONFIG = {
     pendientes: {
@@ -138,9 +137,9 @@ const ListaSolicitudesPosgrados = () => {
     // Director. Antes las solicitudes rechazadas por la misma Posgrados
     // no aparecían en su propia bandeja (CP-029).
     const solicitudes = estado === 'pendientes'
-        ? listaBase.filter(s => ESTADOS_PENDIENTE.includes(s.estado))
+        ? listaBase.filter(s => !ESTADOS_FINALES_POSGRADOS.includes(s.estado))
         : estado === 'aprobadas'
-            ? listaBase.filter(s => s.estado === 'APROBADA')
+            ? listaBase.filter(s => ESTADOS_APROBADA_POSGRADOS.includes(s.estado))
             : listaBase.filter(s => s.estado === 'RECHAZADA' || s.estado === 'RECHAZADA_POSGRADOS');
 
     const handleGenerar = async (s) => {

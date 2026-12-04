@@ -186,3 +186,41 @@ describe('ListaSolicitudesPosgrados — acta de terminación', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 });
+
+// Las listas detalladas usan los mismos grupos que la tarjeta de la bandeja.
+describe('ListaSolicitudesPosgrados — grupos de la bandeja', () => {
+  const conEstado = (id, estado) => ({
+    id,
+    radicado: `UFPS-2026-TM-${id}`,
+    tipo: 'TERMINACION_MATERIAS',
+    estado,
+    nombreEstudiante: `Estudiante ${estado}`,
+    cedulaEstudiante: `10${id}`,
+    programa: 'Maestría en Educación',
+    fechaSolicitud: '2026-11-20',
+  });
+
+  beforeEach(() => jest.clearAllMocks());
+
+  test('APROBADA_POSGRADOS aparece en la lista de aprobadas', async () => {
+    solicitudesApi.getBandejaPosgrados.mockResolvedValue({
+      terminacion: [conEstado(31, 'APROBADA_POSGRADOS')],
+      grado: [],
+    });
+
+    renderEn('/tramites/bandeja-posgrados/terminacion/aprobadas');
+
+    expect((await screen.findAllByText('Estudiante APROBADA_POSGRADOS')).length).toBeGreaterThan(0);
+  });
+
+  test('EN_REVISION aparece en la lista de pendientes', async () => {
+    solicitudesApi.getBandejaPosgrados.mockResolvedValue({
+      terminacion: [conEstado(32, 'EN_REVISION')],
+      grado: [],
+    });
+
+    renderEn('/tramites/bandeja-posgrados/terminacion/pendientes');
+
+    expect((await screen.findAllByText('Estudiante EN_REVISION')).length).toBeGreaterThan(0);
+  });
+});
