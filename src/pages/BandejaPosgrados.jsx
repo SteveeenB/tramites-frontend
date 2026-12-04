@@ -5,8 +5,7 @@ import { useAuth } from '../hooks/useAuth';
 import { CheckCircleIcon, ClockIcon, XCircleIcon } from '@heroicons/react/24/outline';
 import { Alerta, Badge, Cargando, EncabezadoPagina, TarjetaEstadistica } from '../components/ui';
 import { UI } from '../constants/tramitesColors';
-
-const ESTADOS_PENDIENTE = ['EN_REVISION', 'PENDIENTE_PAGO', 'APROBADA_DIRECTOR'];
+import { ESTADOS_APROBADA_POSGRADOS, ESTADOS_FINALES_POSGRADOS } from '../constants/estadosBandejaPosgrados';
 
 // FIX TP-198 (Johan Bueno, 07/10/2026): la bandeja de Posgrados también
 // agrupa como "rechazadas" las que ella misma rechazó (RECHAZADA_POSGRADOS),
@@ -16,8 +15,8 @@ const ESTADOS_PENDIENTE = ['EN_REVISION', 'PENDIENTE_PAGO', 'APROBADA_DIRECTOR']
 const ESTADOS_RECHAZADA = ['RECHAZADA', 'RECHAZADA_POSGRADOS'];
 
 const agrupar = (lista) => ({
-    pendientes: lista.filter(s => ESTADOS_PENDIENTE.includes(s.estado)),
-    aprobadas:  lista.filter(s => s.estado === 'APROBADA'),
+    pendientes: lista.filter(s => !ESTADOS_FINALES_POSGRADOS.includes(s.estado)),
+    aprobadas:  lista.filter(s => ESTADOS_APROBADA_POSGRADOS.includes(s.estado)),
     rechazadas: lista.filter(s => ESTADOS_RECHAZADA.includes(s.estado)),
 });
 
@@ -54,7 +53,7 @@ export default function BandejaPosgrados() {
         }
     }, [usuario]);
 
-    useEffect(() => { cargar(); }, [cargar]);
+    useEffect(() => { void cargar(); }, [cargar]);
 
     const lista   = tab === 'terminacion' ? (datos.terminacion || []) : (datos.grado || []);
     const grupos  = agrupar(lista);
@@ -95,7 +94,7 @@ export default function BandejaPosgrados() {
             {error && (
                 <Alerta tipo="error">
                     {error}
-                    <button type="button" onClick={cargar} className={`ml-3 rounded underline ${UI.foco}`}>Reintentar</button>
+                    <button type="button" onClick={() => { void cargar(); }} className={`ml-3 rounded underline ${UI.foco}`}>Reintentar</button>
                 </Alerta>
             )}
 
