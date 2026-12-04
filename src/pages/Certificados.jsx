@@ -19,6 +19,17 @@ const ESTADOS_BADGE = {
 
 const ESTADOS_DESCARGABLES = new Set(['GENERADO', 'LISTO_RETIRO', 'ENTREGADO']);
 
+// El backend solo marca VENCIDA cuando se intenta pagar un recibo vencido; mientras
+// tanto la fecha límite ya pasó pero el estado sigue en PENDIENTE_PAGO. Se calcula aquí.
+const estaVencidoPorFecha = (item) => {
+  if (item.estado !== 'PENDIENTE_PAGO' || !item.fechaVencimientoPago) return false;
+  const hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
+  return parseFecha(item.fechaVencimientoPago) < hoy;
+};
+
+const estadoEfectivo = (item) => (estaVencidoPorFecha(item) ? 'VENCIDA' : item.estado);
+
 const formatPesos = (n) =>
   new Intl.NumberFormat('es-CO', {
     style: 'currency',
@@ -102,7 +113,7 @@ const Certificados = () => {
   const precio = modalidad === 'FISICA' ? precioBase + deltaFisico : precioBase;
 
   const tieneVigente = historial.some(
-    (item) => item.tipoCertificado === certSeleccionado && item.estado === 'PENDIENTE_PAGO'
+    (item) => item.tipoCertificado === certSeleccionado && item.estado === 'PENDIENTE_PAGO' && !estaVencidoPorFecha(item)
   );
 
   const fechaActual = new Date().toLocaleDateString('es-CO', {
@@ -262,8 +273,8 @@ const Certificados = () => {
   // tarjetas (móvil).
   const renderAcciones = (item) => {
     const descargable = ESTADOS_DESCARGABLES.has(item.estado);
-    const esPendiente = item.estado === 'PENDIENTE_PAGO';
-    const esVencida   = item.estado === 'VENCIDA';
+    const esPendiente = estadoEfectivo(item) === 'PENDIENTE_PAGO';
+    const esVencida   = estadoEfectivo(item) === 'VENCIDA';
     return (
       <div className="flex flex-col items-stretch gap-1.5">
         {esPendiente && (
@@ -436,7 +447,7 @@ const Certificados = () => {
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {historial.map((item, idx) => {
-                  const badge = ESTADOS_BADGE[item.estado] || {
+                  const badge = ESTADOS_BADGE[estadoEfectivo(item)] || {
                     label: item.estado,
                     className: 'bg-gray-100 text-gray-600',
                   };
@@ -473,7 +484,7 @@ const Certificados = () => {
           {/* Móvil: una tarjeta por solicitud (la tabla de 8 columnas se cortaba) */}
           <ul className="divide-y divide-gray-100 md:hidden">
             {historial.map((item) => {
-              const badge = ESTADOS_BADGE[item.estado] || {
+              const badge = ESTADOS_BADGE[estadoEfectivo(item)] || {
                 label: item.estado,
                 className: 'bg-gray-100 text-gray-600',
               };

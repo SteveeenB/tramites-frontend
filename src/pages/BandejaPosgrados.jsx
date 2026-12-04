@@ -6,7 +6,10 @@ import { CheckCircleIcon, ClockIcon, XCircleIcon } from '@heroicons/react/24/out
 import { Alerta, Badge, Cargando, EncabezadoPagina, TarjetaEstadistica } from '../components/ui';
 import { UI } from '../constants/tramitesColors';
 
-const ESTADOS_PENDIENTE = ['EN_REVISION', 'PENDIENTE_PAGO', 'APROBADA_DIRECTOR'];
+// Mismos estados terminales que usa el backend (SolicitudService.ESTADOS_FINALES) para
+// "solicitudes activas" en Reportes. Así la bandeja y el reporte cuentan lo mismo.
+const ESTADOS_FINALES = ['APROBADA', 'APROBADA_POSGRADOS', 'RECHAZADA', 'RECHAZADA_POSGRADOS'];
+const ESTADOS_APROBADA = ['APROBADA', 'APROBADA_POSGRADOS'];
 
 // FIX TP-198 (Johan Bueno, 07/10/2026): la bandeja de Posgrados también
 // agrupa como "rechazadas" las que ella misma rechazó (RECHAZADA_POSGRADOS),
@@ -16,8 +19,8 @@ const ESTADOS_PENDIENTE = ['EN_REVISION', 'PENDIENTE_PAGO', 'APROBADA_DIRECTOR']
 const ESTADOS_RECHAZADA = ['RECHAZADA', 'RECHAZADA_POSGRADOS'];
 
 const agrupar = (lista) => ({
-    pendientes: lista.filter(s => ESTADOS_PENDIENTE.includes(s.estado)),
-    aprobadas:  lista.filter(s => s.estado === 'APROBADA'),
+    pendientes: lista.filter(s => !ESTADOS_FINALES.includes(s.estado)),
+    aprobadas:  lista.filter(s => ESTADOS_APROBADA.includes(s.estado)),
     rechazadas: lista.filter(s => ESTADOS_RECHAZADA.includes(s.estado)),
 });
 
